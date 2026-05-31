@@ -1,0 +1,6 @@
+ingress:
+  name: ingress-1
+  cluster_port: 9081
+  http_port: 9082
+  bootstrap_peers:
+    - 127.0.0.1:7081

@@ -1,0 +1,6 @@
+# Ignore any non-example configuration files.
+**/config.*.yaml
+!**/config.example.yaml
+
+# Ignore any SQLite databases.
+data/*.db

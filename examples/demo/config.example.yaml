@@ -1,0 +1,6 @@
+node:
+  name: demo-1
+  node_port: 8080
+  cluster_port: 8081
+  bootstrap_peers:
+    - 127.0.0.1:7081

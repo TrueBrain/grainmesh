@@ -1,0 +1,7 @@
+node:
+  name: scheduler
+  node_port: 7080
+  cluster_port: 7081
+  bootstrap_peers:
+    - 127.0.0.1:8081
+    - 127.0.0.1:9081
