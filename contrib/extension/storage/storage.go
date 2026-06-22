@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"github.com/go-logr/logr"
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 type Extension struct {
@@ -22,7 +22,7 @@ func NewStorage(logger logr.Logger, appType string, instanceID string) (*Extensi
 		return nil, err
 	}
 
-	db, err := sql.Open("sqlite3", fmt.Sprintf("%s/%s.db", folder, instanceID))
+	db, err := sql.Open("sqlite", fmt.Sprintf("%s/%s.db", folder, instanceID))
 	if err != nil {
 		return nil, err
 	}
