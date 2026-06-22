@@ -92,13 +92,15 @@ type stopRecord struct {
 	InstanceID string
 }
 
-type failingStopExtension struct{}
-
-func (failingStopExtension) NewInstance(extension.Context) (extension.Extension, error) {
-	return failingStopExtension{}, nil
+type failingStopExtension struct {
+	dummy int
 }
 
-func (failingStopExtension) Stop(extension.Context) error {
+func (e *failingStopExtension) NewInstance(extension.Context) (extension.Extension, error) {
+	return &failingStopExtension{}, nil
+}
+
+func (e *failingStopExtension) Stop(extension.Context) error {
 	return errTestStop
 }
 
@@ -108,14 +110,26 @@ type testGlobalExtension struct {
 	Marker string
 }
 
-func (testGlobalExtension) IsGlobalExtension() {}
+func (e *testGlobalExtension) NewInstance(extension.Context) (extension.Extension, error) {
+	return e, nil
+}
 
-var _ extension.GlobalExtension = (*testGlobalExtension)(nil)
+func (e *testGlobalExtension) Stop(extension.Context) error {
+	return nil
+}
+
+var _ extension.Extension = (*testGlobalExtension)(nil)
 
 type otherGlobalExtension struct {
 	Marker string
 }
 
-func (otherGlobalExtension) IsGlobalExtension() {}
+func (e *otherGlobalExtension) NewInstance(extension.Context) (extension.Extension, error) {
+	return e, nil
+}
 
-var _ extension.GlobalExtension = (*otherGlobalExtension)(nil)
+func (e *otherGlobalExtension) Stop(extension.Context) error {
+	return nil
+}
+
+var _ extension.Extension = (*otherGlobalExtension)(nil)

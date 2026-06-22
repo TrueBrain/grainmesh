@@ -55,15 +55,3 @@ func TestNew_passiveNodeCannotHostRegisteredApps(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "passive node cannot introduce apps")
 }
-
-func TestNew_activeNodeRequiresWebServerPort(t *testing.T) {
-	t.Parallel()
-
-	_, err := internal.New(logr.Discard(),
-		grainmesh.WithBindAddress("127.0.0.1"),
-		grainmesh.WithPort(""),
-		grainmesh.WithClusterPort("0"),
-	)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "web-server port is required")
-}

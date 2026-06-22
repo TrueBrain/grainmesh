@@ -30,6 +30,7 @@ type Instance struct {
 	cancel     context.CancelFunc
 	mailbox    chan envelope
 	extensions []extension.ExtensionField
+	registeredExtensions map[reflect.Type]grainext.Extension
 }
 
 // envelope wraps a request to an application instance.
@@ -62,7 +63,7 @@ func New(
 	id string,
 	idleTimeout time.Duration,
 	waitGroup *sync.WaitGroup,
-	globalExtensions map[reflect.Type]grainext.GlobalExtension,
+	globalExtensions map[reflect.Type]grainext.Extension,
 ) (*Instance, error) {
 	ctx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 
@@ -92,6 +93,7 @@ func New(
 		cancel:     cancel,
 		mailbox:    make(chan envelope, 100),
 		extensions: config.ExtensionFields,
+		registeredExtensions: globalExtensions,
 	}
 
 	if err := instance.Start(aCtx); err != nil {
@@ -150,7 +152,7 @@ func (i *Instance) loop(ctx *instanceContext) {
 		}
 	}()
 	defer func() {
-		if err := extension.StopExtensions(ctx, reflect.ValueOf(i.Interface).Elem(), i.extensions); err != nil {
+		if err := extension.StopExtensions(ctx, reflect.ValueOf(i.Interface).Elem(), i.extensions, i.registeredExtensions); err != nil {
 			ctx.Logger().Error(err, "failed to stop extensions")
 		}
 	}()

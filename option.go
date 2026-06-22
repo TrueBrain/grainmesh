@@ -196,12 +196,12 @@ func WithClusterPort(port string) Option {
 	}
 }
 
-// WithGlobalExtension registers a global extension for the cluster.
+// WithExtension registers an extension for the cluster.
 // (default: nil)
-func WithGlobalExtension(extensions ...extension.GlobalExtension) Option {
+func WithExtension(extensions ...extension.Extension) Option {
 	return func(c *internal.Config) {
 		for _, ext := range extensions {
-			c.GlobalExtensions[reflect.TypeOf(ext)] = ext
+			c.Extensions[reflect.TypeOf(ext)] = ext
 		}
 	}
 }

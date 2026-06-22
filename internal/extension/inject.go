@@ -9,23 +9,17 @@ import (
 )
 
 var (
-	ErrMissingGlobalExtension = errors.New("missing global extension")
+	ErrMissingExtension = errors.New("missing extension")
 )
 
-func InjectExtensions(ctx extension.Context, app reflect.Value, fields []ExtensionField, globalExtensions map[reflect.Type]extension.GlobalExtension) error {
+func InjectExtensions(ctx extension.Context, app reflect.Value, fields []ExtensionField, extensions map[reflect.Type]extension.Extension) error {
 	for _, field := range fields {
-		if field.GlobalType != nil {
-			ext, ok := globalExtensions[field.GlobalType]
-			if !ok {
-				return fmt.Errorf("%w: %s", ErrMissingGlobalExtension, field.GlobalType)
-			}
-
-			target := app.FieldByIndex(field.Index)
-			target.Set(reflect.ValueOf(ext))
-			continue
+		ext, ok := extensions[field.Type]
+		if !ok {
+			return fmt.Errorf("%w: %s", ErrMissingExtension, field.Type)
 		}
 
-		instance, err := field.NilInstance.NewInstance(ctx)
+		instance, err := ext.NewInstance(ctx)
 		if err != nil {
 			return err
 		}
@@ -37,13 +31,20 @@ func InjectExtensions(ctx extension.Context, app reflect.Value, fields []Extensi
 	return nil
 }
 
-func StopExtensions(ctx extension.Context, app reflect.Value, fields []ExtensionField) error {
+func StopExtensions(ctx extension.Context, app reflect.Value, fields []ExtensionField, extensions map[reflect.Type]extension.Extension) error {
 	for _, field := range fields {
-		if field.GlobalType != nil {
+		extVal := app.FieldByIndex(field.Index)
+		if !extVal.IsValid() || extVal.IsNil() {
 			continue
 		}
 
-		instance := app.FieldByIndex(field.Index).Interface().(extension.Extension)
+		instance := extVal.Interface().(extension.Extension)
+		startupExt := extensions[field.Type]
+		if instance == startupExt {
+			// This is a global/shared extension, do not stop it.
+			continue
+		}
+
 		if err := instance.Stop(ctx); err != nil {
 			return err
 		}

@@ -7,8 +7,7 @@ import (
 )
 
 var (
-	ExtensionType       = reflect.TypeOf((*extension.Extension)(nil)).Elem()
-	GlobalExtensionType = reflect.TypeOf((*extension.GlobalExtension)(nil)).Elem()
+	ExtensionType = reflect.TypeOf((*extension.Extension)(nil)).Elem()
 )
 
 func DiscoverExtensionFields(appType reflect.Type) []ExtensionField {
@@ -34,15 +33,8 @@ func DiscoverExtensionFields(appType reflect.Type) []ExtensionField {
 
 				if fieldType.Implements(ExtensionType) {
 					fields = append(fields, ExtensionField{
-						Index:       fieldIndexPath,
-						NilInstance: reflect.New(fieldType.Elem()).Interface().(extension.Extension),
-					})
-				}
-
-				if fieldType.Implements(GlobalExtensionType) {
-					fields = append(fields, ExtensionField{
-						Index:      fieldIndexPath,
-						GlobalType: fieldType,
+						Index: fieldIndexPath,
+						Type:  fieldType,
 					})
 				}
 			}

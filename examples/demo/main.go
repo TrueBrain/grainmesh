@@ -7,6 +7,7 @@ import (
 	"syscall"
 
 	"github.com/TrueBrain/grainmesh"
+	"github.com/TrueBrain/grainmesh/contrib/extension/scheduler"
 	demoapp "github.com/TrueBrain/grainmesh/examples/demo/app"
 )
 
@@ -24,6 +25,7 @@ func main() {
 		grainmesh.WithClusterPort(config.ClusterPort),
 		grainmesh.WithBootstrapPeers(config.BootstrapPeers),
 		grainmesh.WithApp(demoapp.New()),
+		grainmesh.WithExtension(scheduler.New()),
 	)
 	if err != nil {
 		panic(err)

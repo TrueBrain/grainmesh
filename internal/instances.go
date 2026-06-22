@@ -29,7 +29,7 @@ func (s *System) createInstance(ctx context.Context, appType string, instanceID 
 		return instance, nil
 	}
 
-	instance, err := instance.New(ctx, s.logger, s, appConfig, instanceID, s.idleTimeout, &s.instancesWaitGroup, s.globalExtensions)
+	instance, err := instance.New(ctx, s.logger, s, appConfig, instanceID, s.idleTimeout, &s.instancesWaitGroup, s.extensions)
 	if err != nil {
 		return nil, err
 	}

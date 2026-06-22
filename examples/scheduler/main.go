@@ -9,6 +9,7 @@ import (
 	"github.com/TrueBrain/grainmesh"
 	schedulerapp "github.com/TrueBrain/grainmesh/contrib/app/scheduler"
 	"github.com/TrueBrain/grainmesh/contrib/extension/scheduler"
+	"github.com/TrueBrain/grainmesh/contrib/extension/storage"
 )
 
 func main() {
@@ -25,6 +26,7 @@ func main() {
 		grainmesh.WithBootstrapPeers(config.BootstrapPeers),
 		grainmesh.WithPort(config.NodePort),
 		grainmesh.WithApp(schedulerapp.New()),
+		grainmesh.WithExtension(storage.New()),
 	)
 	if err != nil {
 		panic(err)

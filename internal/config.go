@@ -13,7 +13,7 @@ type Config struct {
 	WebServerPort    string
 	WebServerAddress string
 	ClusterConfig    *cluster.Config
-	GlobalExtensions map[reflect.Type]extension.GlobalExtension
+	Extensions       map[reflect.Type]extension.Extension
 	GracefulTimeout  time.Duration
 	IdleTimeout      time.Duration
 	SendTimeout      time.Duration
@@ -26,7 +26,7 @@ func DefaultConfig() *Config {
 		WebServerPort:    "8082",
 		WebServerAddress: "0.0.0.0",
 		ClusterConfig:    cluster.DefaultConfig(),
-		GlobalExtensions: make(map[reflect.Type]extension.GlobalExtension),
+		Extensions:       make(map[reflect.Type]extension.Extension),
 		GracefulTimeout:  30 * time.Second,
 		IdleTimeout:      2 * time.Minute,
 		SendTimeout:      1 * time.Second,

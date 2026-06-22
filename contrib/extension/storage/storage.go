@@ -15,7 +15,7 @@ type Extension struct {
 	logger logr.Logger
 }
 
-func New(logger logr.Logger, appType string, instanceID string) (*Extension, error) {
+func NewStorage(logger logr.Logger, appType string, instanceID string) (*Extension, error) {
 	folder := fmt.Sprintf("data/%s", appType)
 	err := os.MkdirAll(folder, 0755)
 	if err != nil {

@@ -12,6 +12,10 @@ const (
 	DefaultInstanceID = "default"
 )
 
+func New() *Extension {
+	return &Extension{}
+}
+
 func (e *Extension) NewInstance(eCtx extension.Context) (extension.Extension, error) {
 	return &Extension{
 		scheduler:  DefaultInstanceID,

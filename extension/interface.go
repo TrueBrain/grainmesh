@@ -15,17 +15,21 @@ type Context interface {
 	Logger() logr.Logger
 }
 
-// Extension is an extension of which a new instance is created for each instance
-// of the application.
+// Extension allows applications to easily reuse premade functionality.
 //
-// Applications that have a pointer to the Extension will automatically get a
-// new instance assigned to it before OnStart() is called.
+// An extension can either return a new instance of itself for every new application
+// instance, or can return itself in case of a shared singleton.
+//
+// Each extension much be registered with WithExtension() on cluster startup.
+//
+// Applications that have a pointer to the Extension type will automatically get an
+// instance assigned to it before OnStart() is called.
 type Extension interface {
-	// NexContext is called every time a new App instance is started.
+	// NewInstance is called every time a new App instance is started.
 	//
-	// The extension should create a new instance of itself. An application
-	// that uses this extension will automatically get this instance assigned
-	// to it before OnStart() is called.
+	// The extension should create a new instance of itself (or return itself
+	// if it is a shared extension). An application that uses this extension
+	// will automatically get this instance assigned to it before OnStart() is called.
 	//
 	// The Context is initialized with information about the application
 	// that is being started. Commonly, extensions use this information to
@@ -36,16 +40,4 @@ type Extension interface {
 	// Stop is called after the App Instance has stopped. It is safe to clean
 	// up any resources here.
 	Stop(eCtx Context) error
-}
-
-// GlobalExtension is an extension of which a single instance is shared between
-// all instance of the application.
-//
-// The singleton needs to be instantiated during the creation of the system
-// with WithGlobalExtension().
-//
-// Applications that have a pointer to the GlobalExtension will automatically
-// get the singleton assigned to it before OnStart() is called.
-type GlobalExtension interface {
-	IsGlobalExtension()
 }

@@ -51,8 +51,7 @@ func TestDiscoverExtensionFields_directField(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithExtension{}))
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	require.NotNil(t, fields[0].NilInstance)
-	assert.Nil(t, fields[0].GlobalType)
+	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_noExtensions(t *testing.T) {
@@ -68,7 +67,9 @@ func TestDiscoverExtensionFields_multipleExtensions(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithMultipleExtensions{}))
 	require.Len(t, fields, 2)
 	assert.Equal(t, []int{0}, fields[0].Index)
+	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
 	assert.Equal(t, []int{1}, fields[1].Index)
+	assert.Equal(t, reflect.TypeOf((*otherExtension)(nil)), fields[1].Type)
 }
 
 func TestDiscoverExtensionFields_embeddedStruct(t *testing.T) {
@@ -77,6 +78,7 @@ func TestDiscoverExtensionFields_embeddedStruct(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedStruct{}))
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
+	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_embeddedPointerStruct(t *testing.T) {
@@ -85,6 +87,7 @@ func TestDiscoverExtensionFields_embeddedPointerStruct(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedPtr{}))
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
+	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_globalDirectField(t *testing.T) {
@@ -93,8 +96,7 @@ func TestDiscoverExtensionFields_globalDirectField(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithGlobalExtension{}))
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].GlobalType)
-	assert.Nil(t, fields[0].NilInstance)
+	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_globalMultipleFields(t *testing.T) {
@@ -103,9 +105,9 @@ func TestDiscoverExtensionFields_globalMultipleFields(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithMultipleGlobalExtensions{}))
 	require.Len(t, fields, 2)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].GlobalType)
+	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
 	assert.Equal(t, []int{1}, fields[1].Index)
-	assert.Equal(t, reflect.TypeOf((*otherGlobalExtension)(nil)), fields[1].GlobalType)
+	assert.Equal(t, reflect.TypeOf((*otherGlobalExtension)(nil)), fields[1].Type)
 }
 
 func TestDiscoverExtensionFields_globalEmbeddedStruct(t *testing.T) {
@@ -114,5 +116,5 @@ func TestDiscoverExtensionFields_globalEmbeddedStruct(t *testing.T) {
 	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedGlobal{}))
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].GlobalType)
+	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
 }

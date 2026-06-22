@@ -33,7 +33,7 @@ type System struct {
 
 	apps map[string]*internalapp.Config
 
-	globalExtensions map[reflect.Type]grainext.GlobalExtension
+	extensions map[reflect.Type]grainext.Extension
 }
 
 // New creates a new System.
@@ -64,7 +64,7 @@ func New(logger logr.Logger, opts ...Option) (*System, error) {
 		gracefulTimeout:  config.GracefulTimeout,
 		idleTimeout:      config.IdleTimeout,
 		sendTimeout:      config.SendTimeout,
-		globalExtensions: config.GlobalExtensions,
+		extensions:       config.Extensions,
 	}
 
 	if config.IsPassiveNode {
