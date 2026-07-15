@@ -10,6 +10,7 @@ import (
 
 var (
 	ErrMissingExtension = errors.New("missing extension")
+	ErrNilExtension     = errors.New("extension returned a nil instance")
 )
 
 func InjectExtensions(ctx extension.Context, app reflect.Value, fields []ExtensionField, extensions map[reflect.Type]extension.Extension) error {
@@ -22,6 +23,9 @@ func InjectExtensions(ctx extension.Context, app reflect.Value, fields []Extensi
 		instance, err := ext.NewInstance(ctx)
 		if err != nil {
 			return err
+		}
+		if instance == nil {
+			return fmt.Errorf("%w: %s", ErrNilExtension, field.Type)
 		}
 
 		target := app.FieldByIndex(field.Index)

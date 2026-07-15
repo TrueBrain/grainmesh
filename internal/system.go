@@ -30,6 +30,7 @@ type System struct {
 	instancesMutex     sync.RWMutex
 	instancesWaitGroup sync.WaitGroup
 	instances          map[string]InstanceMap
+	creationLocks      map[string]*sync.Mutex
 
 	apps map[string]*internalapp.Config
 
@@ -57,14 +58,15 @@ func New(logger logr.Logger, opts ...Option) (*System, error) {
 	logger.Info("registered applications", "apps", appTypes)
 
 	system := &System{
-		logger:    logger,
-		instances: instanceMap,
-		apps:      apps,
+		logger:        logger,
+		instances:     instanceMap,
+		creationLocks: make(map[string]*sync.Mutex),
+		apps:          apps,
 
-		gracefulTimeout:  config.GracefulTimeout,
-		idleTimeout:      config.IdleTimeout,
-		sendTimeout:      config.SendTimeout,
-		extensions:       config.Extensions,
+		gracefulTimeout: config.GracefulTimeout,
+		idleTimeout:     config.IdleTimeout,
+		sendTimeout:     config.SendTimeout,
+		extensions:      config.Extensions,
 	}
 
 	if config.IsPassiveNode {

@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -348,9 +349,9 @@ func TestInstance_passivationIdleTimer(t *testing.T) {
 			config.Name = appType
 			config.EnablePassivation = tt.enablePassivation
 
-			passivied := false
+			var passivied atomic.Bool
 			sys.EXPECT().ForgetInstance(appType, instanceID).Do(func(appType, instanceID string) {
-				passivied = true
+				passivied.Store(true)
 			})
 
 			inst, err := instance.New(
@@ -369,7 +370,7 @@ func TestInstance_passivationIdleTimer(t *testing.T) {
 
 			tt.exercise(t, inst)
 
-			require.Equal(t, tt.expectForgetInstance, passivied)
+			require.Equal(t, tt.expectForgetInstance, passivied.Load())
 
 			inst.Stop()
 			wg.Wait()

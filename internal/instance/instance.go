@@ -27,9 +27,11 @@ type Instance struct {
 	idleTimeout time.Duration
 	waitGroup   *sync.WaitGroup
 
-	cancel     context.CancelFunc
-	mailbox    chan envelope
-	extensions []extension.ExtensionField
+	cancel               context.CancelFunc
+	mailbox              chan envelope
+	mailboxMu            sync.RWMutex
+	stopped              bool
+	extensions           []extension.ExtensionField
 	registeredExtensions map[reflect.Type]grainext.Extension
 }
 
@@ -90,9 +92,9 @@ func New(
 		idleTimeout: idleTimeout,
 		waitGroup:   waitGroup,
 
-		cancel:     cancel,
-		mailbox:    make(chan envelope, 100),
-		extensions: config.ExtensionFields,
+		cancel:               cancel,
+		mailbox:              make(chan envelope, 100),
+		extensions:           config.ExtensionFields,
 		registeredExtensions: globalExtensions,
 	}
 
@@ -101,6 +103,7 @@ func New(
 		return nil, fmt.Errorf("%w: %w", ErrInitializeFailed, err)
 	}
 
+	waitGroup.Add(1)
 	go instance.loop(aCtx)
 	return instance, nil
 }
@@ -140,8 +143,8 @@ func (i *Instance) Handle(ctx *instanceContext, msg message.Message) (response m
 }
 
 func (i *Instance) loop(ctx *instanceContext) {
-	i.waitGroup.Add(1)
 	defer i.waitGroup.Done()
+	defer i.system.ForgetInstance(ctx.AppType(), ctx.InstanceID())
 
 	defer func() {
 		for env := range i.mailbox {
@@ -167,12 +170,17 @@ func (i *Instance) loop(ctx *instanceContext) {
 			}
 		}()
 
+		// Hold the write lock while closing the mailbox so any in-flight
+		// Dispatch() call cannot race.
+		i.mailboxMu.Lock()
+		i.stopped = true
 		close(i.mailbox)
+		i.mailboxMu.Unlock()
+
 		if err := i.OnStop(ctx); err != nil {
 			ctx.Logger().Error(err, "application instance failed to stop")
 		}
 	}()
-	defer i.system.ForgetInstance(ctx.AppType(), ctx.InstanceID())
 
 	timer := time.NewTimer(i.idleTimeout)
 	defer timer.Stop()
@@ -217,12 +225,20 @@ func (i *Instance) Dispatch(ctx context.Context, waitForResponse bool, request m
 		respCh = nil
 	}
 
+	i.mailboxMu.RLock()
+	if i.stopped {
+		i.mailboxMu.RUnlock()
+		return nil, ErrInstanceStopped
+	}
+
 	select {
 	case i.mailbox <- envelope{
 		Request:  request,
 		Response: respCh,
 	}:
+		i.mailboxMu.RUnlock()
 	case <-ctx.Done():
+		i.mailboxMu.RUnlock()
 		return nil, ctx.Err()
 	}
 

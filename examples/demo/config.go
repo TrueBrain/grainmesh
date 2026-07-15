@@ -38,7 +38,7 @@ func readConfig() Config {
 		Name:           viper.GetString("node.name"),
 		BindAddress:    viper.GetString("node.bind_address"),
 		NodePort:       viper.GetString("node.node_port"),
-		ClusterPort:    viper.GetString("node.acluster_portdvertise_port"),
+		ClusterPort:    viper.GetString("node.cluster_port"),
 		BootstrapPeers: viper.GetStringSlice("node.bootstrap_peers"),
 	}
 }

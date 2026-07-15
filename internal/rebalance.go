@@ -1,13 +1,13 @@
 package internal
 
 func (s *System) Rebalance(appType string) {
+	s.instancesMutex.Lock()
+	defer s.instancesMutex.Unlock()
+
 	if _, ok := s.instances[appType]; !ok {
 		// If this node is not handling this appType, no need to rebalance.
 		return
 	}
-
-	s.instancesMutex.Lock()
-	defer s.instancesMutex.Unlock()
 
 	active := 0
 	drained := 0

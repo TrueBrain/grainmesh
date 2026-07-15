@@ -70,7 +70,7 @@ func ToJson(message Message) ([]byte, error) {
 }
 
 func createInstance(name string) (Message, error) {
-	t, ok := registries.RegistryMessageByName[name]
+	t, ok := registries.LookupMessageByName(name)
 	if !ok {
 		return nil, fmt.Errorf("%w: %s", ErrUnknownType, name)
 	}
@@ -80,12 +80,16 @@ func createInstance(name string) (Message, error) {
 
 // GetTypeByName returns the type name of a message.
 func GetTypeByName(msg Message) (string, error) {
+	if msg == nil {
+		return "", ErrUnknownType
+	}
+
 	t := reflect.TypeOf(msg)
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 
-	name, ok := registries.RegistryMessageByType[t]
+	name, ok := registries.LookupMessageByType(t)
 	if !ok {
 		return "", fmt.Errorf("%w: %s", ErrUnknownType, t.Name())
 	}
