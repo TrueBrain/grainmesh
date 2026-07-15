@@ -20,7 +20,7 @@ func TestInstanceContext_AppTypeInstanceIDAndLogger(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 		AppType:        "orders",
 		InstanceID:     "order-7",
 	})
@@ -36,7 +36,7 @@ func TestInstanceContext_Ask(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 	})
 	ctx := waitForAppContext(t, captureAppFromInstance(t, inst))
 
@@ -57,7 +57,7 @@ func TestInstanceContext_Tell(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 	})
 	ctx := waitForAppContext(t, captureAppFromInstance(t, inst))
 
@@ -76,7 +76,7 @@ func TestInstanceContext_AskRaw(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 	})
 	ctx := waitForAppContext(t, captureAppFromInstance(t, inst))
 
@@ -97,7 +97,7 @@ func TestInstanceContext_TellRaw(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 	})
 	ctx := waitForAppContext(t, captureAppFromInstance(t, inst))
 
@@ -116,7 +116,7 @@ func TestInstanceContext_WithoutCancelSurvivesParentCancel(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(captureContextApp{}),
+		AppReflectType: reflect.TypeFor[captureContextApp](),
 	})
 	ctx := waitForAppContext(t, captureAppFromInstance(t, inst))
 

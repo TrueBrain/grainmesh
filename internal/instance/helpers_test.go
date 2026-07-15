@@ -40,7 +40,7 @@ func startTestInstance(t *testing.T, sys *systemmock.MockSystem, opts testInstan
 	t.Helper()
 
 	if opts.AppReflectType == nil {
-		opts.AppReflectType = reflect.TypeOf(pingPongApp{})
+		opts.AppReflectType = reflect.TypeFor[pingPongApp]()
 	}
 	if opts.AppType == "" {
 		opts.AppType = "instance-test-app"

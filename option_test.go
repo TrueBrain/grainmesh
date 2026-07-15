@@ -249,7 +249,7 @@ func TestWithExtension(t *testing.T) {
 		ext := optionTestExtension{}
 		grainmesh.WithExtension(ext)(c)
 
-		got, ok := c.Extensions[reflect.TypeOf(ext)]
+		got, ok := c.Extensions[reflect.TypeFor[optionTestExtension]()]
 		require.True(t, ok)
 		assert.Equal(t, ext, got)
 	})
@@ -262,8 +262,8 @@ func TestWithExtension(t *testing.T) {
 		grainmesh.WithExtension(ext1, ext2)(c)
 
 		assert.Len(t, c.Extensions, 2)
-		_, ok1 := c.Extensions[reflect.TypeOf(ext1)]
-		_, ok2 := c.Extensions[reflect.TypeOf(ext2)]
+		_, ok1 := c.Extensions[reflect.TypeFor[optionTestExtension]()]
+		_, ok2 := c.Extensions[reflect.TypeFor[otherOptionTestExtension]()]
 		assert.True(t, ok1)
 		assert.True(t, ok2)
 	})

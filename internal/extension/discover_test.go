@@ -48,73 +48,73 @@ type appWithEmbeddedGlobal struct {
 func TestDiscoverExtensionFields_directField(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithExtension{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithExtension]())
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testExtension](), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_noExtensions(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithoutExtension{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithoutExtension]())
 	assert.Empty(t, fields)
 }
 
 func TestDiscoverExtensionFields_multipleExtensions(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithMultipleExtensions{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithMultipleExtensions]())
 	require.Len(t, fields, 2)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testExtension](), fields[0].Type)
 	assert.Equal(t, []int{1}, fields[1].Index)
-	assert.Equal(t, reflect.TypeOf((*otherExtension)(nil)), fields[1].Type)
+	assert.Equal(t, reflect.TypeFor[*otherExtension](), fields[1].Type)
 }
 
 func TestDiscoverExtensionFields_embeddedStruct(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedStruct{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithEmbeddedStruct]())
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testExtension](), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_embeddedPointerStruct(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedPtr{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithEmbeddedPtr]())
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testExtension](), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_globalDirectField(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithGlobalExtension{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithGlobalExtension]())
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testGlobalExtension](), fields[0].Type)
 }
 
 func TestDiscoverExtensionFields_globalMultipleFields(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithMultipleGlobalExtensions{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithMultipleGlobalExtensions]())
 	require.Len(t, fields, 2)
 	assert.Equal(t, []int{0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testGlobalExtension](), fields[0].Type)
 	assert.Equal(t, []int{1}, fields[1].Index)
-	assert.Equal(t, reflect.TypeOf((*otherGlobalExtension)(nil)), fields[1].Type)
+	assert.Equal(t, reflect.TypeFor[*otherGlobalExtension](), fields[1].Type)
 }
 
 func TestDiscoverExtensionFields_globalEmbeddedStruct(t *testing.T) {
 	t.Parallel()
 
-	fields := extension.DiscoverExtensionFields(reflect.TypeOf(appWithEmbeddedGlobal{}))
+	fields := extension.DiscoverExtensionFields(reflect.TypeFor[appWithEmbeddedGlobal]())
 	require.Len(t, fields, 1)
 	assert.Equal(t, []int{0, 0}, fields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*testGlobalExtension)(nil)), fields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*testGlobalExtension](), fields[0].Type)
 }

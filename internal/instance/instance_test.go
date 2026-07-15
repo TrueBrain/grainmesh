@@ -91,7 +91,7 @@ func TestDispatch_messagePanicReturnsWrappedError(t *testing.T) {
 
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(panicMessageApp{}),
+		AppReflectType: reflect.TypeFor[panicMessageApp](),
 		SkipLoopReady:  true,
 	})
 
@@ -132,7 +132,7 @@ func TestDispatch_cancelledContextWhileWaitingForResponse(t *testing.T) {
 	gate := newMessageGate()
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType: reflect.TypeOf(blockingMessageApp{}),
+		AppReflectType: reflect.TypeFor[blockingMessageApp](),
 		Gate:           gate,
 	})
 
@@ -166,7 +166,7 @@ func TestStop_pendingRequestReceivesInstanceStopped(t *testing.T) {
 	gate := newMessageGate()
 	sys := newMockSystem(t)
 	inst := startTestInstance(t, sys, testInstanceOptions{
-		AppReflectType:    reflect.TypeOf(blockingMessageApp{}),
+		AppReflectType:    reflect.TypeFor[blockingMessageApp](),
 		Gate:              gate,
 		EnablePassivation: false,
 	})
@@ -428,7 +428,7 @@ func TestInstance_stopWithOnStopErrorStillCompletes(t *testing.T) {
 		logr.Discard(),
 		sys,
 		&internalapp.Config{
-			AppType:           reflect.TypeOf(stopErrorApp{}),
+			AppType:           reflect.TypeFor[stopErrorApp](),
 			Name:              "stop-error-app",
 			EnablePassivation: false,
 		},
@@ -462,7 +462,7 @@ func TestInstance_stopWithOnStopPanicStillCompletes(t *testing.T) {
 		logr.Discard(),
 		sys,
 		&internalapp.Config{
-			AppType:           reflect.TypeOf(panicStopApp{}),
+			AppType:           reflect.TypeFor[panicStopApp](),
 			Name:              appType,
 			EnablePassivation: false,
 		},

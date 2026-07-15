@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	ExtensionType = reflect.TypeOf((*extension.Extension)(nil)).Elem()
+	ExtensionType = reflect.TypeFor[extension.Extension]()
 )
 
 func DiscoverExtensionFields(appType reflect.Type) []ExtensionField {
