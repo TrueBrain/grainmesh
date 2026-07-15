@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/TrueBrain/grainmesh/app"
+	"github.com/TrueBrain/grainmesh/contrib/app/scheduler/queue"
 )
 
 func (a *App) LoadFromStorage(ctx app.Context) error {
@@ -24,11 +25,11 @@ func (a *App) LoadFromStorage(ctx app.Context) error {
 			continue
 		}
 
-		a.pushItemToQueue(&Item{
-			appType:    appType,
-			instanceID: instanceID,
-			message:    message,
-			triggerAt:  triggerAt,
+		a.pushItemToQueue(&queue.Item{
+			AppType:    appType,
+			InstanceID: instanceID,
+			Message:    message,
+			TriggerAt:  triggerAt,
 		})
 		loaded++
 	}
@@ -39,24 +40,24 @@ func (a *App) LoadFromStorage(ctx app.Context) error {
 	return nil
 }
 
-func (a *App) persistItemToStorage(ctx app.Context, item *Item) error {
+func (a *App) persistItemToStorage(ctx app.Context, item *queue.Item) error {
 	_, err := a.Storage.ExecContext(
 		ctx,
 		"INSERT OR REPLACE INTO schedules (appType, instanceId, message, trigger_at) VALUES (?, ?, ?, ?)",
-		item.appType,
-		item.instanceID,
-		item.message,
-		item.triggerAt,
+		item.AppType,
+		item.InstanceID,
+		item.Message,
+		item.TriggerAt,
 	)
 	return err
 }
 
-func (a *App) deleteItemFromStorage(ctx app.Context, item *Item) error {
+func (a *App) deleteItemFromStorage(ctx app.Context, item *queue.Item) error {
 	_, err := a.Storage.ExecContext(
 		ctx,
 		"DELETE FROM schedules WHERE appType = ? AND instanceId = ?",
-		item.appType,
-		item.instanceID,
+		item.AppType,
+		item.InstanceID,
 	)
 	return err
 }
