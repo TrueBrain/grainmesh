@@ -1,15 +1,18 @@
-package scheduler
+// Package queue provides a time-ordered priority queue of scheduled items,
+// split out from the scheduler app so its ordering logic can be unit tested
+// through a public API.
+package queue
 
 import (
 	"time"
 )
 
 type Item struct {
-	appType    string
-	instanceID string
+	AppType    string
+	InstanceID string
 
-	message   []byte
-	triggerAt time.Time
+	Message   []byte
+	TriggerAt time.Time
 
 	index int
 }
@@ -21,7 +24,7 @@ func (pq PriorityQueue) Len() int {
 }
 
 func (pq PriorityQueue) Less(i, j int) bool {
-	return pq[i].triggerAt.Before(pq[j].triggerAt)
+	return pq[i].TriggerAt.Before(pq[j].TriggerAt)
 }
 
 func (pq PriorityQueue) Swap(i, j int) {
