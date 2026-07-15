@@ -35,7 +35,7 @@ func TestOf_defaultNameAndPassivation(t *testing.T) {
 
 	cfg := app.NewConfig[*registryAppDefault]()
 
-	assert.Equal(t, reflect.TypeOf(registryAppDefault{}), cfg.AppType)
+	assert.Equal(t, reflect.TypeFor[registryAppDefault](), cfg.AppType)
 	assert.Equal(t, "registryAppDefault", cfg.Name)
 	assert.True(t, cfg.EnablePassivation, "passivation should be enabled by default")
 }
@@ -46,7 +46,7 @@ func TestOf_withCustomName(t *testing.T) {
 	const customName = "my-custom-app"
 	cfg := app.NewConfig[*registryAppCustom](app.WithName(customName))
 
-	assert.Equal(t, reflect.TypeOf(registryAppCustom{}), cfg.AppType)
+	assert.Equal(t, reflect.TypeFor[registryAppCustom](), cfg.AppType)
 	assert.Equal(t, customName, cfg.Name)
 	assert.True(t, cfg.EnablePassivation)
 }
@@ -69,7 +69,7 @@ func TestOf_sameNameDifferentTypes(t *testing.T) {
 
 	require.Equal(t, name, firstCfg.Name)
 	require.Equal(t, name, secondCfg.Name)
-	assert.Equal(t, reflect.TypeOf(registryAppCustom{}), secondCfg.AppType)
+	assert.Equal(t, reflect.TypeFor[registryAppCustom](), secondCfg.AppType)
 }
 
 func uniqueAppType(t *testing.T, label string) string {

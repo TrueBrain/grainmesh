@@ -16,7 +16,7 @@ func TestExtensions_lifecycle(t *testing.T) {
 	t.Parallel()
 
 	singleton := &testGlobalExtension{Marker: "cluster-singleton"}
-	globalType := reflect.TypeOf(singleton)
+	globalType := reflect.TypeFor[*testGlobalExtension]()
 
 	tests := []struct {
 		name           string
@@ -29,7 +29,7 @@ func TestExtensions_lifecycle(t *testing.T) {
 	}{
 		{
 			name:       "single instance extension",
-			appType:    reflect.TypeOf(appWithExtension{}),
+			appType:    reflect.TypeFor[appWithExtension](),
 			fieldCount: 1,
 			eCtx: testContext{
 				appType:    "orders",
@@ -37,7 +37,7 @@ func TestExtensions_lifecycle(t *testing.T) {
 				logger:     logr.Discard(),
 			},
 			extensions: map[reflect.Type]extension.Extension{
-				reflect.TypeOf((*testExtension)(nil)): &testExtension{},
+				reflect.TypeFor[*testExtension](): &testExtension{},
 			},
 			assertInjected: func(t *testing.T, appValue reflect.Value) {
 				app := appValue.Interface().(*appWithExtension)
@@ -55,12 +55,12 @@ func TestExtensions_lifecycle(t *testing.T) {
 		},
 		{
 			name:       "multiple instance extensions",
-			appType:    reflect.TypeOf(appWithMultipleExtensions{}),
+			appType:    reflect.TypeFor[appWithMultipleExtensions](),
 			fieldCount: 2,
 			eCtx:       testContext{logger: logr.Discard()},
 			extensions: map[reflect.Type]extension.Extension{
-				reflect.TypeOf((*testExtension)(nil)):  &testExtension{},
-				reflect.TypeOf((*otherExtension)(nil)): &otherExtension{},
+				reflect.TypeFor[*testExtension]():  &testExtension{},
+				reflect.TypeFor[*otherExtension](): &otherExtension{},
 			},
 			assertInjected: func(t *testing.T, appValue reflect.Value) {
 				app := appValue.Interface().(*appWithMultipleExtensions)
@@ -77,7 +77,7 @@ func TestExtensions_lifecycle(t *testing.T) {
 		},
 		{
 			name:       "global extension",
-			appType:    reflect.TypeOf(appWithGlobalExtension{}),
+			appType:    reflect.TypeFor[appWithGlobalExtension](),
 			fieldCount: 1,
 			eCtx:       testContext{logger: logr.Discard()},
 			extensions: map[reflect.Type]extension.Extension{
@@ -125,7 +125,7 @@ func TestExtensions_lifecycle(t *testing.T) {
 	t.Run("empty fields", func(t *testing.T) {
 		t.Parallel()
 
-		appValue := reflect.New(reflect.TypeOf(appWithoutExtension{}))
+		appValue := reflect.New(reflect.TypeFor[appWithoutExtension]())
 		eCtx := testContext{logger: logr.Discard()}
 
 		require.NoError(t, extensioninternal.InjectExtensions(eCtx, appValue.Elem(), nil, nil))
@@ -139,8 +139,8 @@ func TestExtensions_errors(t *testing.T) {
 	t.Run("missing global registration", func(t *testing.T) {
 		t.Parallel()
 
-		fields := extensioninternal.DiscoverExtensionFields(reflect.TypeOf(appWithGlobalExtension{}))
-		appValue := reflect.New(reflect.TypeOf(appWithGlobalExtension{}))
+		fields := extensioninternal.DiscoverExtensionFields(reflect.TypeFor[appWithGlobalExtension]())
+		appValue := reflect.New(reflect.TypeFor[appWithGlobalExtension]())
 
 		err := extensioninternal.InjectExtensions(
 			testContext{logger: logr.Discard()},
@@ -157,20 +157,18 @@ func TestExtensions_errors(t *testing.T) {
 		fields := []extensioninternal.ExtensionField{
 			{
 				Index: []int{0},
-				Type:  reflect.TypeOf((*failingExtension)(nil)),
+				Type:  reflect.TypeFor[*failingExtension](),
 			},
 		}
 
-		appValue := reflect.New(reflect.TypeOf(struct {
-			Ext *failingExtension
-		}{}))
+		appValue := reflect.New(reflect.TypeFor[struct{ Ext *failingExtension }]())
 
 		err := extensioninternal.InjectExtensions(
 			testContext{logger: logr.Discard()},
 			appValue.Elem(),
 			fields,
 			map[reflect.Type]extension.Extension{
-				reflect.TypeOf((*failingExtension)(nil)): &failingExtension{},
+				reflect.TypeFor[*failingExtension](): &failingExtension{},
 			},
 		)
 		require.ErrorIs(t, err, errTestNewInstance)
@@ -182,13 +180,11 @@ func TestExtensions_errors(t *testing.T) {
 		fields := []extensioninternal.ExtensionField{
 			{
 				Index: []int{0},
-				Type:  reflect.TypeOf((*failingStopExtension)(nil)),
+				Type:  reflect.TypeFor[*failingStopExtension](),
 			},
 		}
 
-		appValue := reflect.New(reflect.TypeOf(struct {
-			Ext *failingStopExtension
-		}{}))
+		appValue := reflect.New(reflect.TypeFor[struct{ Ext *failingStopExtension }]())
 		appValue.Elem().Field(0).Set(reflect.ValueOf(&failingStopExtension{}))
 
 		err := extensioninternal.StopExtensions(
@@ -196,7 +192,7 @@ func TestExtensions_errors(t *testing.T) {
 			appValue.Elem(),
 			fields,
 			map[reflect.Type]extension.Extension{
-				reflect.TypeOf((*failingStopExtension)(nil)): &failingStopExtension{},
+				reflect.TypeFor[*failingStopExtension](): &failingStopExtension{},
 			},
 		)
 		require.ErrorIs(t, err, errTestStop)

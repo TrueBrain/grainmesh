@@ -43,9 +43,7 @@ func New(logger logr.Logger, system *grainmesh.System, bindAddress string, httpP
 }
 
 func (s *Server) Start(ctx context.Context) error {
-	s.waitGroup.Add(1)
-	go func() {
-		defer s.waitGroup.Done()
+	s.waitGroup.Go(func() {
 
 		// Forcefully close the server if the context is done.
 		context.AfterFunc(ctx, func() {
@@ -57,7 +55,7 @@ func (s *Server) Start(ctx context.Context) error {
 		if err := s.server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			s.logger.Error(err, "HTTP server failed")
 		}
-	}()
+	})
 	return nil
 }
 

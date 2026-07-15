@@ -59,9 +59,7 @@ func (s *Server) Start(ctx context.Context) error {
 		return baseCtx
 	}
 
-	s.waitGroup.Add(1)
-	go func() {
-		defer s.waitGroup.Done()
+	s.waitGroup.Go(func() {
 
 		// Forcefully close the server if the context is done.
 		context.AfterFunc(ctx, func() {
@@ -73,7 +71,7 @@ func (s *Server) Start(ctx context.Context) error {
 		if err := s.httpServer.Serve(listener); err != nil && err != http.ErrServerClosed {
 			s.logger.Error(err, "node webserver failed")
 		}
-	}()
+	})
 
 	return nil
 }

@@ -19,7 +19,7 @@ type registryMsgReregister struct{}
 func TestRegisterMessage_storesNameAndTypeLookups(t *testing.T) {
 	t.Parallel()
 
-	msgType := reflect.TypeOf(registryMsgLookup{})
+	msgType := reflect.TypeFor[registryMsgLookup]()
 	prefix := uniqueMessagePrefix(t, "ping")
 
 	require.True(t, registries.RegisterMessage(msgType, prefix))
@@ -39,8 +39,8 @@ func TestRegisterMessage_secondTypeUsesSamePrefix(t *testing.T) {
 	t.Parallel()
 
 	prefix := uniqueMessagePrefix(t, "pair")
-	pingType := reflect.TypeOf(registryMsgPairPing{})
-	pongType := reflect.TypeOf(registryMsgPairPong{})
+	pingType := reflect.TypeFor[registryMsgPairPing]()
+	pongType := reflect.TypeFor[registryMsgPairPong]()
 
 	require.True(t, registries.RegisterMessage(pingType, prefix))
 	require.True(t, registries.RegisterMessage(pongType, prefix))
@@ -61,7 +61,7 @@ func TestRegisterMessage_secondTypeUsesSamePrefix(t *testing.T) {
 func TestRegisterMessage_reregisterUpdatesTypeLookup(t *testing.T) {
 	t.Parallel()
 
-	msgType := reflect.TypeOf(registryMsgReregister{})
+	msgType := reflect.TypeFor[registryMsgReregister]()
 	firstPrefix := uniqueMessagePrefix(t, "first")
 	secondPrefix := uniqueMessagePrefix(t, "second")
 

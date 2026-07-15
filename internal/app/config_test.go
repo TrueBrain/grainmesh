@@ -32,7 +32,7 @@ type configTestAppNoExtensions struct{}
 func TestNewConfig_defaults(t *testing.T) {
 	t.Parallel()
 
-	appType := reflect.TypeOf(configTestAppNoExtensions{})
+	appType := reflect.TypeFor[configTestAppNoExtensions]()
 	config := internalapp.NewConfig(appType)
 
 	assert.Equal(t, appType, config.AppType)
@@ -44,18 +44,18 @@ func TestNewConfig_defaults(t *testing.T) {
 func TestNewConfig_discoversExtensionFields(t *testing.T) {
 	t.Parallel()
 
-	appType := reflect.TypeOf(configTestApp{})
+	appType := reflect.TypeFor[configTestApp]()
 	config := internalapp.NewConfig(appType)
 
 	require.Len(t, config.ExtensionFields, 1)
 	assert.Equal(t, []int{0}, config.ExtensionFields[0].Index)
-	assert.Equal(t, reflect.TypeOf((*configTestExtension)(nil)), config.ExtensionFields[0].Type)
+	assert.Equal(t, reflect.TypeFor[*configTestExtension](), config.ExtensionFields[0].Type)
 }
 
 func TestNewConfig_appliesOptions(t *testing.T) {
 	t.Parallel()
 
-	appType := reflect.TypeOf(configTestAppNoExtensions{})
+	appType := reflect.TypeFor[configTestAppNoExtensions]()
 	config := internalapp.NewConfig(appType,
 		func(c *internalapp.Config) { c.Name = "custom-name" },
 		func(c *internalapp.Config) { c.EnablePassivation = false },
@@ -68,7 +68,7 @@ func TestNewConfig_appliesOptions(t *testing.T) {
 func TestNewConfig_optionsAppliedInOrder(t *testing.T) {
 	t.Parallel()
 
-	appType := reflect.TypeOf(configTestAppNoExtensions{})
+	appType := reflect.TypeFor[configTestAppNoExtensions]()
 	config := internalapp.NewConfig(appType,
 		func(c *internalapp.Config) { c.Name = "first" },
 		func(c *internalapp.Config) { c.Name = "second" },
