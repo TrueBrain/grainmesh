@@ -39,7 +39,7 @@ func main() {
 
 	// Schedule a message to the default scheduler. If the scheduler isn't running in
 	// the cluster yet, this will make sure it is started. And otherwise this is a no-op.
-	if err := node.Tell(ctx, "Scheduler", "default", &scheduler.Startup{}); err != nil {
+	if err := scheduler.StartDefaultScheduler(ctx, node); err != nil {
 		panic(err)
 	}
 

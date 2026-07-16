@@ -67,7 +67,7 @@ func (a *App) OnStop(ctx app.Context) error {
 
 func New() *app.Config {
 	return app.NewConfig[*App](
-		app.WithName("scheduler"),
+		app.WithName(scheduler.DefaultAppName),
 		app.WithoutPassivation(),
 	)
 }

@@ -10,7 +10,7 @@ import (
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	s.logger.Info("ingress received request", "url", r.URL.String())
 
-	response, err := s.system.Ask(r.Context(), "DemoApp", "ingress-id", &messages.HelloRequest{
+	response, err := s.system.Ask(r.Context(), "demo", "ingress-id", &messages.HelloRequest{
 		Text: "Hello from ingress!",
 	})
 	if err != nil {
