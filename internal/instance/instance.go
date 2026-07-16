@@ -202,6 +202,12 @@ func (i *Instance) loop(ctx *instanceContext) {
 			return
 		case env := <-i.mailbox:
 			if i.config.EnablePassivation {
+				if !timer.Stop() {
+					select {
+					case <-timer.C:
+					default:
+					}
+				}
 				timer.Reset(i.idleTimeout)
 			}
 
