@@ -6,11 +6,19 @@ import (
 	"net"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-logr/logr"
 
 	"github.com/TrueBrain/grainmesh/internal/message"
+)
+
+const (
+	// maxRequestBodySize bounds how much of a /tell or /ask request body is read
+	// into memory, to protect the node against being OOM-killed by an oversized
+	// payload from a peer.
+	maxRequestBodySize = 10 * 1024 * 1024 // 10 MiB
 )
 
 type IsLocalFn func(ctx context.Context, appType string, instanceID string) bool
@@ -36,7 +44,8 @@ func New(logger logr.Logger, webServerAddress string, webServerPort string, isLo
 		dispatchFn: dispatchFn,
 
 		httpServer: &http.Server{
-			Handler: r,
+			Handler:           r,
+			ReadHeaderTimeout: 10 * time.Second,
 		},
 	}
 

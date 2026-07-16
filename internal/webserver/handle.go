@@ -34,6 +34,7 @@ func (s *Server) handleReceive(w http.ResponseWriter, r *http.Request, waitForRe
 		return
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodySize)
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
