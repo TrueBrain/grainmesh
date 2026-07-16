@@ -148,10 +148,12 @@ func (i *Instance) loop(ctx *instanceContext) {
 
 	defer func() {
 		for env := range i.mailbox {
-			env.Response <- responseType{
-				Error: ErrInstanceStopped,
+			if env.Response != nil {
+				env.Response <- responseType{
+					Error: ErrInstanceStopped,
+				}
+				close(env.Response)
 			}
-			close(env.Response)
 		}
 	}()
 	defer func() {
