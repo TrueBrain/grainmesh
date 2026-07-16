@@ -9,6 +9,17 @@ import (
 	"github.com/TrueBrain/grainmesh/internal/registries"
 )
 
+// creationLock guards concurrent creation of a single instance.
+//
+// refCount tracks how many callers currently hold or are waiting on mu, so
+// the map entry is only removed once nobody references it anymore. Without
+// this, the entry could be deleted while a waiter still holds a reference to
+// it, letting a new caller create a fresh lock and race past the waiter.
+type creationLock struct {
+	mu       sync.Mutex
+	refCount int
+}
+
 func (s *System) getInstance(ctx context.Context, appType string, instanceID string) *instance.Instance {
 	s.instancesMutex.RLock()
 	defer s.instancesMutex.RUnlock()
@@ -16,17 +27,28 @@ func (s *System) getInstance(ctx context.Context, appType string, instanceID str
 	return s.instances[appType][instanceID]
 }
 
-func (s *System) getCreationLock(creationKey string) *sync.Mutex {
+func (s *System) acquireCreationLock(creationKey string) *creationLock {
 	s.instancesMutex.Lock()
 	defer s.instancesMutex.Unlock()
 
-	creationLock, ok := s.creationLocks[creationKey]
+	cl, ok := s.creationLocks[creationKey]
 	if !ok {
-		creationLock = &sync.Mutex{}
-		s.creationLocks[creationKey] = creationLock
+		cl = &creationLock{}
+		s.creationLocks[creationKey] = cl
 	}
+	cl.refCount++
 
-	return creationLock
+	return cl
+}
+
+func (s *System) releaseCreationLock(creationKey string, cl *creationLock) {
+	s.instancesMutex.Lock()
+	defer s.instancesMutex.Unlock()
+
+	cl.refCount--
+	if cl.refCount == 0 {
+		delete(s.creationLocks, creationKey)
+	}
 }
 
 func (s *System) createInstance(ctx context.Context, appType string, instanceID string) (*instance.Instance, error) {
@@ -36,14 +58,11 @@ func (s *System) createInstance(ctx context.Context, appType string, instanceID 
 	}
 
 	creationKey := appType + "/" + instanceID
-	creationLock := s.getCreationLock(creationKey)
-	creationLock.Lock()
-	defer creationLock.Unlock()
+	creationLock := s.acquireCreationLock(creationKey)
+	creationLock.mu.Lock()
 	defer func() {
-		s.instancesMutex.Lock()
-		defer s.instancesMutex.Unlock()
-
-		delete(s.creationLocks, creationKey)
+		creationLock.mu.Unlock()
+		s.releaseCreationLock(creationKey, creationLock)
 	}()
 
 	// Check first if nobody else created the instance in the meantime.

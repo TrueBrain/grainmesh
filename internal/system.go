@@ -30,7 +30,7 @@ type System struct {
 	instancesMutex     sync.RWMutex
 	instancesWaitGroup sync.WaitGroup
 	instances          map[string]InstanceMap
-	creationLocks      map[string]*sync.Mutex
+	creationLocks      map[string]*creationLock
 
 	apps map[string]*internalapp.Config
 
@@ -60,7 +60,7 @@ func New(logger logr.Logger, opts ...Option) (*System, error) {
 	system := &System{
 		logger:        logger,
 		instances:     instanceMap,
-		creationLocks: make(map[string]*sync.Mutex),
+		creationLocks: make(map[string]*creationLock),
 		apps:          apps,
 
 		gracefulTimeout: config.GracefulTimeout,
