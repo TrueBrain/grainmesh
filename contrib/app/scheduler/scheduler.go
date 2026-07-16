@@ -53,6 +53,10 @@ func (a *App) removeItemFromQueue(appType, instanceID string) *queue.Item {
 }
 
 func (a *App) dispatchScheduledMessages(ctx app.Context) {
+	if a.stopped.Load() {
+		return
+	}
+
 	now := time.Now()
 
 	for a.queueLength() > 0 {
@@ -93,7 +97,7 @@ func (a *App) scheduleNextTimer() {
 
 	a.timer.Stop()
 
-	if len(a.queue) == 0 {
+	if a.stopped.Load() || len(a.queue) == 0 {
 		return
 	}
 

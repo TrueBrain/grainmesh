@@ -4,6 +4,7 @@ import (
 	"embed"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/TrueBrain/grainmesh/app"
@@ -19,9 +20,10 @@ var dbSchemas embed.FS
 type App struct {
 	Storage *storage.Extension
 
-	queue queue.PriorityQueue
-	mutex sync.Mutex
-	timer *time.Timer
+	queue   queue.PriorityQueue
+	mutex   sync.Mutex
+	timer   *time.Timer
+	stopped atomic.Bool
 }
 
 func (a *App) OnStart(ctx app.Context) error {
@@ -60,6 +62,11 @@ func (a *App) OnMessage(ctx app.Context, msg message.Message) (message.Message, 
 
 func (a *App) OnStop(ctx app.Context) error {
 	ctx.Logger().Info("scheduler stopped")
+
+	a.stopped.Store(true)
+
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
 
 	a.timer.Stop()
 	return nil
